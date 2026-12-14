@@ -23,7 +23,7 @@
     "jsonwebtoken": "^9.0.0",
     "lodash": "^4.17.15",
     "lodash.countby": "^4.6.0",
-    "mongoose": "^6.13.14",
+    "mongoose": "^9.13.4",
     "mongoose-unique-validator": "^2.0.3",
     "morgan": "^1.12.1"
   },
