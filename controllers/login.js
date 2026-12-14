@@ -5,8 +5,12 @@ const User = require('../models/user')
 
 loginRouter.post('/', async (request, response) => {
   const body = request.body
+  if (!body || typeof body.username !== 'string' || typeof body.password !== 'string') {
+    return response.status(400).json({ error: 'username and password are required' })
+  }
 
-  const user = await User.findOne({ username: body.username })
+  const username = body.username
+  const user = await User.findOne({ username: { $eq: username } })
   const passwordCorrect = user === null
     ? false
     : await bcrypt.compare(body.password, user.passwordHash)

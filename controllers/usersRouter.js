@@ -6,12 +6,12 @@ usersRouter.post('/', async (request, response, next) => {
   try {
     const body = request.body
 
-    if (body.username.length < 3) {
-      response.status(403).send('Username has to be at least 3 characters long!').end()
+    if (!body || typeof body.username !== 'string' || body.username.length < 3) {
+      return response.status(403).send('Username has to be at least 3 characters long!')
     }
 
-    if (body.password.length < 3) {
-      response.status(403).send('Password has to be at least 3 characters long!').end()
+    if (typeof body.password !== 'string' || body.password.length < 3) {
+      return response.status(403).send('Password has to be at least 3 characters long!')
     }
 
     const saltRounds = 10
