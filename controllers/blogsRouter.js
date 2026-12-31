@@ -2,6 +2,10 @@ const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const User = require('../models/user')
 const jwt = require('jsonwebtoken')
+const mongoose = require('mongoose')
+
+const isValidObjectId = id =>
+  typeof id === 'string' && mongoose.Types.ObjectId.isValid(id)
 
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog
@@ -55,11 +59,26 @@ blogsRouter.post('/', async (request, response, next) => {
 })
 
 blogsRouter.put('/:id', async (request, response) => {
-  await Blog.findByIdAndUpdate(request.params.id, request.body)
+  if (!isValidObjectId(request.params.id)) {
+    return response.status(400).json({ error: 'malformatted id' })
+  }
+
+  const allowedUpdates = {}
+  for (const field of ['title', 'author', 'url', 'likes']) {
+    if (Object.prototype.hasOwnProperty.call(request.body, field)) {
+      allowedUpdates[field] = request.body[field]
+    }
+  }
+
+  await Blog.findByIdAndUpdate(request.params.id, { $set: allowedUpdates }, { runValidators: true })
   response.status(200).end()
 })
 
 blogsRouter.delete('/:id', async (request, response) => {
+  if (!isValidObjectId(request.params.id)) {
+    return response.status(400).json({ error: 'malformatted id' })
+  }
+
   let decodedToken = null
   try {
     decodedToken = jwt.verify(request.token, process.env.SECRET)
